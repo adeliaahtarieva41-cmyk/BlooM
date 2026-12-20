@@ -1,0 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#244a56;--pink:#f96888;--mint:#b0d6c4;--cream:#fbf7ec;--pale:#fae6e1;--green:#4c866a;--line:#eaded4;--shadow:0 12px 26px #ffafc126}
+
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{margin:0;color:var(--ink);font-family:Manrope,Arial,sans-serif;background:#fbf8ee}
+
+button,a{font:inherit}

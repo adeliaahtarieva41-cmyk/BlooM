@@ -1,0 +1,34 @@
+name: BlooM CI/CD
+on:
+ push: {branches: [main]}
+ pull_request: {branches: [main]}
+jobs:
+ backend-tests:
+  runs-on: ubuntu-latest
+  steps:
+   - uses: actions/checkout@v4
+   - uses: actions/setup-python@v5
+     with: {python-version: "3.12"}
+   - run: pip install -r backend/requirements.txt
+   - run: python backend/manage.py test
+     env: {DJANGO_SECRET_KEY: ci-secret, DJANGO_DEBUG: "1"}
+ frontend-build:
+  runs-on: ubuntu-latest
+  steps:
+   - uses: actions/checkout@v4
+   - uses: actions/setup-node@v4
+     with: {node-version: "22"}
+   - working-directory: frontend
+     run: npm install
+   - working-directory: frontend
+     run: npm run build
+ deploy:
+  if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  needs: [backend-tests, frontend-build]
+  runs-on: ubuntu-latest
+  steps:
+   - name: Trigger Render deploy hook
+     env:
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+     if: ${{ env.RENDER_DEPLOY_HOOK != '' }}
+     run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK"
